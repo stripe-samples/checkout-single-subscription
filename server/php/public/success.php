@@ -9,6 +9,7 @@ $dotenv->load();
 # See https://docs.stripe.com/keys-best-practices and find your
 # keys at https://dashboard.stripe.com/apikeys.
 \Stripe\Stripe::setApiKey($_ENV['STRIPE_SECRET_KEY']);
+\Stripe\Stripe::setApiVersion('2026-11-18.endive');
 
 // Fetch the Checkout Session to display the JSON result on the success page
 $checkout_session_id = $_GET['session_id'];
