@@ -47,10 +47,11 @@ RSpec.describe 'server APIs' do
 
       # Pull's the Checkout session ID out of the Location header
       # to assert the right configuration on the created session.
-      redirect_url = redirect_response.headers[:location]
-      expect(redirect_url).to start_with("https://checkout.stripe.com/c/pay/cs_test")
-      match = redirect_url.match(".*(?<session_id>cs_test.*)#.*")
-      session_id = match[:session_id]
+      redirect_url = URI(redirect_response.headers.fetch(:location))
+      expect(redirect_url.scheme).to eq("https")
+      expect(redirect_url.host).to eq("checkout.stripe.com")
+      session_id = redirect_url.path.split('/').last
+      expect(session_id).to start_with('cs_test_')
       session = Stripe::Checkout::Session.retrieve({
         id: session_id,
         expand: ['line_items']
