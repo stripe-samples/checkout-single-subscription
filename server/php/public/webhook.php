@@ -1,12 +1,22 @@
 <?php
 
-require_once 'shared.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
-$event = null;
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..');
+$dotenv->safeLoad();
+$webhookSecret = $_ENV['STRIPE_WEBHOOK_SECRET'] ?? '';
+if ($webhookSecret === '') {
+	http_response_code(500);
+	exit;
+}
 
 try {
 	// Make sure the event is coming from Stripe by checking the signature header
-	$event = \Stripe\Webhook::constructEvent($input, $_SERVER['HTTP_STRIPE_SIGNATURE'], $config['stripe_webhook_secret']);
+	$event = \Stripe\Webhook::constructEvent(
+		file_get_contents('php://input'),
+		$_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '',
+		$webhookSecret
+	);
 }
 catch (Exception $e) {
 	http_response_code(403);

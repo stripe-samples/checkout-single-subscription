@@ -5,6 +5,8 @@ require './config_helper.rb'
 
 # Copy the .env.example in the root into a .env file in this folder
 Dotenv.load
+# Set the API version before ConfigHelper.check_env! makes any Stripe requests.
+Stripe.api_version = '2026-11-18.endive'
 ConfigHelper.check_env!
 
 # For sample support and debugging, not required for production:
@@ -13,7 +15,6 @@ Stripe.set_app_info(
   version: '0.0.2',
   url: 'https://github.com/stripe-samples/checkout-single-subscription'
 )
-Stripe.api_version = '2020-08-27'
 # Don't put any keys in code. Use an environment variable (as shown
 # here) or secrets vault to supply keys to your integration.
 #

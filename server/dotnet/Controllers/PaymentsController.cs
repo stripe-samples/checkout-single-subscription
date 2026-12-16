@@ -51,7 +51,7 @@ public class PaymentsController : Controller
         try
         {
             var session = await service.CreateAsync(options);
-            return Redirect(session.Url);
+            return SeeOther(session.Url);
         }
         catch (StripeException e)
         {
@@ -75,7 +75,7 @@ public class PaymentsController : Controller
     }
 
     [HttpPost("customer-portal")]
-    public async Task<IActionResult> CustomerPortal(string sessionId)
+    public async Task<IActionResult> CustomerPortal([FromForm] string sessionId)
     {
         // For demonstration purposes, we're using the Checkout session to retrieve the customer ID.
         // Typically this is stored alongside the authenticated user in your database.
@@ -94,7 +94,13 @@ public class PaymentsController : Controller
         var service = new Stripe.BillingPortal.SessionService(this.client);
         var session = await service.CreateAsync(options);
 
-        return Redirect(session.Url);
+        return SeeOther(session.Url);
+    }
+
+    private IActionResult SeeOther(string url)
+    {
+        Response.Headers.Location = url;
+        return StatusCode(StatusCodes.Status303SeeOther);
     }
 
     [HttpPost("webhook")]
